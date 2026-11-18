@@ -6,64 +6,70 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import tn.esprit.autoloc.domain.Contrat;
 import tn.esprit.autoloc.exception.ResourceNotFoundException;
+import tn.esprit.autoloc.mapper.ContratMapper;
 import tn.esprit.autoloc.repository.IContratRepository;
 import tn.esprit.autoloc.repository.IPaiementRepository;
+import tn.esprit.autoloc.repository.IReservationRepository;
 import tn.esprit.autoloc.service.IContratService;
+import tn.esprit.autoloc.web.dto.ContratRequest;
+import tn.esprit.autoloc.web.dto.ContratResponse;
 
 @Service
 @RequiredArgsConstructor
 public class ContratServiceImpl implements IContratService {
 
     private final IContratRepository contratRepository;
+    private final IReservationRepository reservationRepository;
     private final IPaiementRepository paiementRepository;
+    private final ContratMapper contratMapper;
 
     @Override
-    @Transactional
-    public Contrat create(Contrat contrat) {
-        if (contrat.getIdContrat() != null) {
-            throw new IllegalArgumentException("Un nouveau contrat ne doit pas avoir d'identifiant");
-        }
-        valider(contrat);
-        return contratRepository.save(contrat);
+    @Transactional(readOnly = true)
+    public ContratResponse findById(Long id) {
+        return contratMapper.toResponse(trouver(id));
     }
 
     @Override
     @Transactional(readOnly = true)
-    public Contrat findById(Long id) {
+    public List<ContratResponse> findAll() {
+        return contratRepository.findAll().stream().map(contratMapper::toResponse).toList();
+    }
+
+    private Contrat trouver(Long id) {
         return contratRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Contrat", id));
     }
 
     @Override
-    @Transactional(readOnly = true)
-    public List<Contrat> findAll() {
-        return contratRepository.findAll();
+    @Transactional
+    public ContratResponse create(ContratRequest request) {
+        Contrat contrat = contratMapper.toEntity(request);
+        lier(contrat, request);
+        return contratMapper.toResponse(contratRepository.save(contrat));
     }
 
     @Override
     @Transactional
-    public Contrat update(Long id, Contrat contrat) {
-        Contrat existant = findById(id);
-        valider(contrat);
-        existant.setReservation(contrat.getReservation());
-        existant.setDateSignature(contrat.getDateSignature());
-        existant.setMontantTotal(contrat.getMontantTotal());
-        existant.setValide(contrat.isValide());
-        return contratRepository.save(existant);
+    public ContratResponse update(Long id, ContratRequest request) {
+        Contrat existant = trouver(id);
+        contratMapper.updateEntity(request, existant);
+        lier(existant, request);
+        return contratMapper.toResponse(contratRepository.save(existant));
     }
 
     @Override
     @Transactional
     public void deleteById(Long id) {
-        Contrat existant = findById(id);
-        // pas de cascade dans l'entite : le service supprime d'abord les paiements du contrat
+        Contrat existant = trouver(id);
+        // pas de cascade dans l'entité : le service supprime d'abord les paiements du contrat
         paiementRepository.deleteAll(existant.getPaiements());
+        // l'attribut inverse Reservation.contrat ne doit plus référencer le contrat supprimé
+        existant.getReservation().setContrat(null);   // <-- ligne ajoutée
         contratRepository.delete(existant);
     }
 
-    private void valider(Contrat contrat) {
-        if (contrat.getMontantTotal() == null || contrat.getMontantTotal().signum() < 0) {
-            throw new IllegalArgumentException("Le montant total ne doit pas etre negatif");
-        }
+    private void lier(Contrat contrat, ContratRequest request) {
+        contrat.setReservation(reservationRepository.findById(request.reservationId())
+                .orElseThrow(() -> new ResourceNotFoundException("Reservation", request.reservationId())));
     }
 }

@@ -5,6 +5,7 @@ import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
+import jakarta.validation.Valid;
 import java.util.List;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
@@ -17,8 +18,9 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
-import tn.esprit.autoloc.domain.Client;
 import tn.esprit.autoloc.service.IClientService;
+import tn.esprit.autoloc.web.dto.ClientRequest;
+import tn.esprit.autoloc.web.dto.ClientResponse;
 
 @RestController
 @RequestMapping("/api/clients")
@@ -28,55 +30,58 @@ public class ClientController {
 
     private final IClientService clientService;
 
-    @Operation(summary = "Creer un client",
-            description = "Cree un nouvel enregistrement. L'identifiant est genere par la base : il ne doit pas etre fourni.")
+    @Operation(summary = "Créer un client", description = "L'identifiant est généré par la base ; les objets liés sont désignés par leur identifiant.")
     @ApiResponses({
-            @ApiResponse(responseCode = "201", description = "Creation reussie"),
-            @ApiResponse(responseCode = "400", description = "Donnees invalides ou identifiant fourni")
+            @ApiResponse(responseCode = "201", description = "Création réussie"),
+            @ApiResponse(responseCode = "400", description = "Données invalides"),
+            @ApiResponse(responseCode = "404", description = "Objet lié introuvable"),
+            @ApiResponse(responseCode = "409", description = "Valeur déjà utilisée (contrainte d'unicité)")
     })
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
-    public Client create(@RequestBody Client client) {
-        return clientService.create(client);
+    public ClientResponse create(@Valid @RequestBody ClientRequest request) {
+        return clientService.create(request);
     }
 
     @Operation(summary = "Consulter un client par son identifiant")
     @ApiResponses({
-            @ApiResponse(responseCode = "200", description = "Ressource trouvee"),
+            @ApiResponse(responseCode = "200", description = "Ressource trouvée"),
             @ApiResponse(responseCode = "404", description = "Ressource introuvable")
     })
     @GetMapping("/{id}")
-    public Client findById(@Parameter(description = "Identifiant du client") @PathVariable Long id) {
+    public ClientResponse findById(@Parameter(description = "Identifiant") @PathVariable Long id) {
         return clientService.findById(id);
     }
 
     @Operation(summary = "Lister les clients")
-    @ApiResponse(responseCode = "200", description = "Liste des clients (eventuellement vide)")
+    @ApiResponse(responseCode = "200", description = "Liste (éventuellement vide)")
     @GetMapping
-    public List<Client> findAll() {
+    public List<ClientResponse> findAll() {
         return clientService.findAll();
     }
 
     @Operation(summary = "Modifier un client")
     @ApiResponses({
-            @ApiResponse(responseCode = "200", description = "Modification reussie"),
-            @ApiResponse(responseCode = "400", description = "Donnees invalides"),
-            @ApiResponse(responseCode = "404", description = "Ressource introuvable")
+            @ApiResponse(responseCode = "200", description = "Modification réussie"),
+            @ApiResponse(responseCode = "400", description = "Données invalides"),
+            @ApiResponse(responseCode = "404", description = "Ressource ou objet lié introuvable"),
+            @ApiResponse(responseCode = "409", description = "Valeur déjà utilisée (contrainte d'unicité)")
     })
     @PutMapping("/{id}")
-    public Client update(@Parameter(description = "Identifiant du client") @PathVariable Long id,
-                         @RequestBody Client client) {
-        return clientService.update(id, client);
+    public ClientResponse update(@Parameter(description = "Identifiant") @PathVariable Long id,
+                              @Valid @RequestBody ClientRequest request) {
+        return clientService.update(id, request);
     }
 
     @Operation(summary = "Supprimer un client")
     @ApiResponses({
-            @ApiResponse(responseCode = "204", description = "Suppression reussie"),
-            @ApiResponse(responseCode = "404", description = "Ressource introuvable")
+            @ApiResponse(responseCode = "204", description = "Suppression réussie"),
+            @ApiResponse(responseCode = "404", description = "Ressource introuvable"),
+            @ApiResponse(responseCode = "409", description = "Ressource encore référencée ailleurs")
     })
     @DeleteMapping("/{id}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
-    public void deleteById(@Parameter(description = "Identifiant du client") @PathVariable Long id) {
+    public void deleteById(@Parameter(description = "Identifiant") @PathVariable Long id) {
         clientService.deleteById(id);
     }
 }

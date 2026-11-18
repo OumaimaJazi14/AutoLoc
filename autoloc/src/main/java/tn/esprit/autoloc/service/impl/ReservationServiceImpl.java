@@ -6,49 +6,61 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import tn.esprit.autoloc.domain.Reservation;
 import tn.esprit.autoloc.exception.ResourceNotFoundException;
+import tn.esprit.autoloc.mapper.ReservationMapper;
+import tn.esprit.autoloc.repository.IClientRepository;
 import tn.esprit.autoloc.repository.IReservationRepository;
+import tn.esprit.autoloc.repository.IVehiculeRepository;
 import tn.esprit.autoloc.service.IReservationService;
+import tn.esprit.autoloc.web.dto.ReservationRequest;
+import tn.esprit.autoloc.web.dto.ReservationResponse;
 
 @Service
 @RequiredArgsConstructor
 public class ReservationServiceImpl implements IReservationService {
 
     private final IReservationRepository reservationRepository;
+    private final IVehiculeRepository vehiculeRepository;
+    private final IClientRepository clientRepository;
+    private final ReservationMapper reservationMapper;
 
     @Override
-    @Transactional
-    public Reservation create(Reservation reservation) {
-        if (reservation.getIdReservation() != null) {
-            throw new IllegalArgumentException("Un nouveau reservation ne doit pas avoir d'identifiant");
-        }
-        valider(reservation);
-        return reservationRepository.save(reservation);
+    @Transactional(readOnly = true)
+    public ReservationResponse findById(Long id) {
+        return reservationMapper.toResponse(trouver(id));
     }
 
     @Override
     @Transactional(readOnly = true)
-    public Reservation findById(Long id) {
+    public List<ReservationResponse> findAll() {
+        return reservationRepository.findAll().stream().map(reservationMapper::toResponse).toList();
+    }
+
+    private Reservation trouver(Long id) {
         return reservationRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Reservation", id));
     }
 
     @Override
-    @Transactional(readOnly = true)
-    public List<Reservation> findAll() {
-        return reservationRepository.findAll();
+    @Transactional
+    public ReservationResponse create(ReservationRequest request) {
+        if (request.dateFin().isBefore(request.dateDebut())) {
+            throw new IllegalArgumentException("La date de fin est antérieure à la date de début");
+        }
+        Reservation reservation = reservationMapper.toEntity(request);
+        lier(reservation, request);
+        return reservationMapper.toResponse(reservationRepository.save(reservation));
     }
 
     @Override
     @Transactional
-    public Reservation update(Long id, Reservation reservation) {
-        Reservation existant = findById(id);
-        valider(reservation);
-        existant.setVehicule(reservation.getVehicule());
-        existant.setClient(reservation.getClient());
-        existant.setDateDebut(reservation.getDateDebut());
-        existant.setDateFin(reservation.getDateFin());
-        existant.setStatut(reservation.getStatut());
-        return reservationRepository.save(existant);
+    public ReservationResponse update(Long id, ReservationRequest request) {
+        if (request.dateFin().isBefore(request.dateDebut())) {
+            throw new IllegalArgumentException("La date de fin est antérieure à la date de début");
+        }
+        Reservation existant = trouver(id);
+        reservationMapper.updateEntity(request, existant);
+        lier(existant, request);
+        return reservationMapper.toResponse(reservationRepository.save(existant));
     }
 
     @Override
@@ -60,12 +72,10 @@ public class ReservationServiceImpl implements IReservationService {
         reservationRepository.deleteById(id);
     }
 
-    private void valider(Reservation reservation) {
-        if (reservation.getDateDebut() == null || reservation.getDateFin() == null) {
-            throw new IllegalArgumentException("Les dates de debut et de fin sont obligatoires");
-        }
-        if (reservation.getDateFin().isBefore(reservation.getDateDebut())) {
-            throw new IllegalArgumentException("La date de fin est anterieure a la date de debut");
-        }
+    private void lier(Reservation reservation, ReservationRequest request) {
+        reservation.setVehicule(vehiculeRepository.findById(request.vehiculeId())
+                .orElseThrow(() -> new ResourceNotFoundException("Vehicule", request.vehiculeId())));
+        reservation.setClient(clientRepository.findById(request.clientId())
+                .orElseThrow(() -> new ResourceNotFoundException("Client", request.clientId())));
     }
 }
