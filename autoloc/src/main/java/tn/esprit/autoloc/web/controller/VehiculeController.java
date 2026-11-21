@@ -21,6 +21,8 @@ import org.springframework.web.bind.annotation.RestController;
 import tn.esprit.autoloc.service.IVehiculeService;
 import tn.esprit.autoloc.web.dto.VehiculeRequest;
 import tn.esprit.autoloc.web.dto.VehiculeResponse;
+import org.springframework.web.bind.annotation.RequestParam;
+import tn.esprit.autoloc.web.dto.VehiculeDTO;
 
 @RestController
 @RequestMapping("/api/vehicules")
@@ -83,5 +85,30 @@ public class VehiculeController {
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void deleteById(@Parameter(description = "Identifiant") @PathVariable Long id) {
         vehiculeService.deleteById(id);
+    }
+
+    @Operation(summary = "Affecter un équipement à un véhicule")
+    @ApiResponses({
+            @ApiResponse(responseCode = "200", description = "Équipement affecté"),
+            @ApiResponse(responseCode = "404", description = "Véhicule ou équipement introuvable")
+    })
+    @PutMapping("/{idVehicule}/equipements/{idEquipement}")
+    public VehiculeDTO affecterVehiculeAEquipement(@PathVariable Long idVehicule,
+                                                   @PathVariable Long idEquipement) {
+        return vehiculeService.affecterVehiculeAEquipement(idVehicule, idEquipement);
+    }
+
+    @Operation(summary = "Affecter une maintenance à un véhicule (identifié par son immatriculation)",
+            description = "Ouvre une maintenance débutant aujourd'hui et passe le véhicule au statut MAINTENANCE.")
+    @ApiResponses({
+            @ApiResponse(responseCode = "201", description = "Maintenance affectée"),
+            @ApiResponse(responseCode = "400", description = "Description absente ou trop longue"),
+            @ApiResponse(responseCode = "404", description = "Aucun véhicule avec cette immatriculation")
+    })
+    @PostMapping("/{immatriculation}/maintenances")
+    @ResponseStatus(HttpStatus.CREATED)
+    public VehiculeDTO affecterMaintenanceAvehicule(@PathVariable String immatriculation,
+                                                    @RequestParam String description) {
+        return vehiculeService.affecterMaintenanceAvehicule(description, immatriculation);
     }
 }

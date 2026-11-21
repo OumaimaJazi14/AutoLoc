@@ -21,6 +21,10 @@ import org.springframework.web.bind.annotation.RestController;
 import tn.esprit.autoloc.service.IContratService;
 import tn.esprit.autoloc.web.dto.ContratRequest;
 import tn.esprit.autoloc.web.dto.ContratResponse;
+import org.springframework.web.bind.annotation.RequestParam;
+import tn.esprit.autoloc.web.dto.ContratDTO;
+import java.time.LocalDate;
+import org.springframework.format.annotation.DateTimeFormat;
 
 @RestController
 @RequestMapping("/api/contrats")
@@ -83,5 +87,21 @@ public class ContratController {
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void deleteById(@Parameter(description = "Identifiant") @PathVariable Long id) {
         contratService.deleteById(id);
+    }
+
+    @Operation(summary = "Affecter un contrat à une réservation (identifiée par sa période)",
+            description = "Crée le contrat de la plus ancienne réservation de cette période qui n'en a pas encore.")
+    @ApiResponses({
+            @ApiResponse(responseCode = "201", description = "Contrat créé"),
+            @ApiResponse(responseCode = "400", description = "Dates absentes ou incohérentes"),
+            @ApiResponse(responseCode = "404", description = "Aucune réservation sans contrat pour cette période")
+    })
+    @PostMapping("/affectation")
+    @ResponseStatus(HttpStatus.CREATED)
+    public ContratDTO affecterContratAReservation(
+            @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate dateSignature,
+            @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate dateDebut,
+            @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate dateFin) {
+        return contratService.affecterContratAReservation(dateSignature, dateDebut, dateFin);
     }
 }

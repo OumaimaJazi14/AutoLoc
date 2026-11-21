@@ -13,6 +13,11 @@ import tn.esprit.autoloc.repository.IReservationRepository;
 import tn.esprit.autoloc.service.IContratService;
 import tn.esprit.autoloc.web.dto.ContratRequest;
 import tn.esprit.autoloc.web.dto.ContratResponse;
+import tn.esprit.autoloc.domain.Reservation;
+import tn.esprit.autoloc.domain.StatutReservation;
+import tn.esprit.autoloc.service.support.MontantCalculator;
+import tn.esprit.autoloc.web.dto.ContratDTO;
+import java.time.LocalDate;
 
 @Service
 @RequiredArgsConstructor
@@ -22,6 +27,7 @@ public class ContratServiceImpl implements IContratService {
     private final IReservationRepository reservationRepository;
     private final IPaiementRepository paiementRepository;
     private final ContratMapper contratMapper;
+    private final MontantCalculator montantCalculator;
 
     @Override
     @Transactional(readOnly = true)
@@ -71,5 +77,35 @@ public class ContratServiceImpl implements IContratService {
     private void lier(Contrat contrat, ContratRequest request) {
         contrat.setReservation(reservationRepository.findById(request.reservationId())
                 .orElseThrow(() -> new ResourceNotFoundException("Reservation", request.reservationId())));
+    }
+
+    @Override
+    @Transactional
+    public ContratDTO affecterContratAReservation(LocalDate dateSignature, LocalDate dateDebut, LocalDate dateFin) {
+        if (dateSignature == null || dateDebut == null || dateFin == null) {
+            throw new IllegalArgumentException("Les dates de signature, de début et de fin sont obligatoires");
+        }
+        if (dateFin.isBefore(dateDebut)) {
+            throw new IllegalArgumentException("La date de fin est antérieure à la date de début");
+        }
+        // plusieurs réservations peuvent avoir la même période : on retient la plus ancienne sans contrat
+        Reservation reservation = reservationRepository.findSansContratByPeriode(dateDebut, dateFin).stream()
+                .filter(r -> r.getStatut() != StatutReservation.ANNULEE)
+                .findFirst()
+                .orElseThrow(() -> new ResourceNotFoundException(
+                        "Aucune réservation active sans contrat trouvée du " + dateDebut + " au " + dateFin));
+
+        Contrat contrat = new Contrat();
+        contrat.setReservation(reservation);
+        contrat.setDateSignature(dateSignature);
+        contrat.setMontantTotal(montantCalculator.calculer(reservation.getVehicule(), dateDebut, dateFin));
+        contrat.setValide(true);
+        Contrat enregistre = contratRepository.save(contrat);
+
+        reservation.setContrat(enregistre);
+        if (reservation.getStatut() == StatutReservation.EN_ATTENTE) {
+            reservation.setStatut(StatutReservation.CONFIRMEE);
+        }
+        return contratMapper.toDTO(enregistre);
     }
 }

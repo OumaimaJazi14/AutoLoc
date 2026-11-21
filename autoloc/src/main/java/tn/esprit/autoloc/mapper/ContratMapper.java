@@ -2,6 +2,7 @@ package tn.esprit.autoloc.mapper;
 
 import org.springframework.stereotype.Component;
 import tn.esprit.autoloc.domain.Contrat;
+import tn.esprit.autoloc.web.dto.ContratDTO;
 import tn.esprit.autoloc.web.dto.ContratRequest;
 import tn.esprit.autoloc.web.dto.ContratResponse;
 import lombok.RequiredArgsConstructor;
@@ -32,5 +33,14 @@ public class ContratMapper {
                 e.getMontantTotal(),
                 e.isValide(),
                 e.getPaiements().stream().map(paiementMapper::toResponse).toList());
+    }
+
+    public ContratDTO toDTO(Contrat e) {
+        return new ContratDTO(
+                e.getIdContrat(),
+                e.getReservation().getIdReservation(),
+                e.getDateSignature(),
+                e.getMontantTotal(),
+                e.isValide());
     }
 }

@@ -16,6 +16,11 @@ import tn.esprit.autoloc.repository.IVehiculeRepository;
 import tn.esprit.autoloc.service.IVehiculeService;
 import tn.esprit.autoloc.web.dto.VehiculeRequest;
 import tn.esprit.autoloc.web.dto.VehiculeResponse;
+import tn.esprit.autoloc.domain.Maintenance;
+import tn.esprit.autoloc.domain.StatutVehicule;
+import tn.esprit.autoloc.repository.IMaintenanceRepository;
+import tn.esprit.autoloc.web.dto.VehiculeDTO;
+import java.time.LocalDate;
 
 @Service
 @RequiredArgsConstructor
@@ -25,6 +30,7 @@ public class VehiculeServiceImpl implements IVehiculeService {
     private final IAgenceRepository agenceRepository;
     private final IEquipementRepository equipementRepository;
     private final VehiculeMapper vehiculeMapper;
+    private final IMaintenanceRepository maintenanceRepository;
 
     @Override
     @Transactional(readOnly = true)
@@ -84,5 +90,41 @@ public class VehiculeServiceImpl implements IVehiculeService {
             }
             vehicule.setEquipements(equipements);
         }
+    }
+
+    @Override
+    @Transactional
+    public VehiculeDTO affecterVehiculeAEquipement(Long idVehicule, Long idEquipement) {
+        Vehicule vehicule = trouver(idVehicule);
+        Equipement equipement = equipementRepository.findById(idEquipement)
+                .orElseThrow(() -> new ResourceNotFoundException("Equipement", idEquipement));
+        vehicule.getEquipements().add(equipement);
+        return vehiculeMapper.toDTO(vehiculeRepository.save(vehicule));
+    }
+
+    @Override
+    @Transactional
+    public VehiculeDTO affecterMaintenanceAvehicule(String description, String immatriculation) {
+        if (description == null || description.isBlank()) {
+            throw new IllegalArgumentException("La description de la maintenance est obligatoire");
+        }
+        if (description.length() > 255) {
+            throw new IllegalArgumentException("La description ne doit pas dépasser 255 caractères");
+        }
+        if (immatriculation == null || immatriculation.isBlank()) {
+            throw new IllegalArgumentException("L'immatriculation est obligatoire");
+        }
+        Vehicule vehicule = vehiculeRepository.findByImmatriculation(immatriculation.trim())
+                .orElseThrow(() -> new ResourceNotFoundException(
+                        "Aucun véhicule trouvé avec l'immatriculation " + immatriculation));
+        Maintenance maintenance = new Maintenance();
+        maintenance.setVehicule(vehicule);
+        maintenance.setDescription(description.trim());
+        // la durée n'est pas connue à l'ouverture de la maintenance : elle débute aujourd'hui
+        maintenance.setDateDebut(LocalDate.now());
+        maintenance.setDateFin(LocalDate.now());
+        maintenanceRepository.saveAndFlush(maintenance);
+        vehicule.setStatut(StatutVehicule.MAINTENANCE);
+        return vehiculeMapper.toDTO(vehiculeRepository.save(vehicule));
     }
 }

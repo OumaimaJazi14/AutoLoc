@@ -1949,7 +1949,625 @@
       ]
     },
     {
-      "name": "10 - Suppressions",
+      "name": "10 - Affectations",
+      "item": [
+        {
+          "name": "1. Affecter une réservation à un client (nom, prénom)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Statut 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Client affecté\", () => pm.expect(pm.response.json().clientId).to.eql(Number(pm.environment.get(\"clientId\"))));",
+                  "pm.test(\"Contrat visible\", () => pm.expect(pm.response.json()).to.have.property(\"contrat\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/reservations/{{reservationId}}/client?nom=Ben%20Ali&prenom=Mohamed",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "reservations",
+                "{{reservationId}}",
+                "client"
+              ],
+              "query": [
+                {
+                  "key": "nom",
+                  "value": "Ben Ali"
+                },
+                {
+                  "key": "prenom",
+                  "value": "Mohamed"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "1b. Affecter à un client inconnu (404)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Statut 404\", () => pm.response.to.have.status(404));",
+                  "pm.test(\"Corps ApiError\", () => pm.expect(pm.response.json()).to.have.property(\"message\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/reservations/{{reservationId}}/client?nom=Inconnu&prenom=Personne",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "reservations",
+                "{{reservationId}}",
+                "client"
+              ],
+              "query": [
+                {
+                  "key": "nom",
+                  "value": "Inconnu"
+                },
+                {
+                  "key": "prenom",
+                  "value": "Personne"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "1c. Affecter sans prénom (400)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Statut 400\", () => pm.response.to.have.status(400));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/reservations/{{reservationId}}/client?nom=Ben%20Ali",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "reservations",
+                "{{reservationId}}",
+                "client"
+              ],
+              "query": [
+                {
+                  "key": "nom",
+                  "value": "Ben Ali"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "2a. Créer un second équipement",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Statut 201\", () => pm.response.to.have.status(201));",
+                  "pm.environment.set(\"equipementId2\", pm.response.json().idEquipement);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/equipements",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "equipements"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"libelle\": \"Porte-vélos\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "2. Affecter un véhicule à un équipement",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Statut 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Deux équipements\", () => pm.expect(pm.response.json().equipements).to.have.lengthOf(2));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/vehicules/{{vehiculeId}}/equipements/{{equipementId2}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "vehicules",
+                "{{vehiculeId}}",
+                "equipements",
+                "{{equipementId2}}"
+              ]
+            }
+          }
+        },
+        {
+          "name": "2b. Affecter un équipement inexistant (404)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Statut 404\", () => pm.response.to.have.status(404));",
+                  "pm.test(\"Corps ApiError\", () => pm.expect(pm.response.json()).to.have.property(\"message\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/vehicules/{{vehiculeId}}/equipements/9999",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "vehicules",
+                "{{vehiculeId}}",
+                "equipements",
+                "9999"
+              ]
+            }
+          }
+        },
+        {
+          "name": "3. Affecter une maintenance à un véhicule (immatriculation)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Statut 201\", () => pm.response.to.have.status(201));",
+                  "pm.test(\"Véhicule en maintenance\", () => pm.expect(pm.response.json().statut).to.eql(\"MAINTENANCE\"));",
+                  "const ids = pm.response.json().maintenances.map(m => m.idMaintenance);",
+                  "pm.test(\"Maintenances présentes\", () => pm.expect(ids.length).to.be.at.least(2));",
+                  "pm.environment.set(\"maintenanceId2\", Math.max(...ids));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/vehicules/{{vehiculeImm}}/maintenances?description=Contrôle%20des%20freins",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "vehicules",
+                "{{vehiculeImm}}",
+                "maintenances"
+              ],
+              "query": [
+                {
+                  "key": "description",
+                  "value": "Contrôle des freins"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "3b. Maintenance sur une immatriculation inconnue (404)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Statut 404\", () => pm.response.to.have.status(404));",
+                  "pm.test(\"Corps ApiError\", () => pm.expect(pm.response.json()).to.have.property(\"message\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/vehicules/INCONNU-0/maintenances?description=Test",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "vehicules",
+                "INCONNU-0",
+                "maintenances"
+              ],
+              "query": [
+                {
+                  "key": "description",
+                  "value": "Test"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "4a. Créer une seconde réservation (sans contrat)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Statut 201\", () => pm.response.to.have.status(201));",
+                  "pm.environment.set(\"reservationId2\", pm.response.json().idReservation);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/reservations",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "reservations"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"vehiculeId\": {{vehiculeId}},\n  \"clientId\": {{clientId}},\n  \"dateDebut\": \"2027-01-10\",\n  \"dateFin\": \"2027-01-15\",\n  \"statut\": \"EN_ATTENTE\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "4. Affecter un contrat à une réservation (période)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Statut 201\", () => pm.response.to.have.status(201));",
+                  "pm.test(\"Contrat de la bonne réservation\", () => pm.expect(pm.response.json().reservationId).to.eql(Number(pm.environment.get(\"reservationId2\"))));",
+                  "pm.test(\"Montant = 5 jours x 95\", () => pm.expect(pm.response.json().montantTotal).to.eql(475));",
+                  "pm.environment.set(\"contratId2\", pm.response.json().idContrat);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/contrats/affectation?dateSignature=2027-01-01&dateDebut=2027-01-10&dateFin=2027-01-15",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "contrats",
+                "affectation"
+              ],
+              "query": [
+                {
+                  "key": "dateSignature",
+                  "value": "2027-01-01"
+                },
+                {
+                  "key": "dateDebut",
+                  "value": "2027-01-10"
+                },
+                {
+                  "key": "dateFin",
+                  "value": "2027-01-15"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "4b. Même période : plus de réservation sans contrat (404)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Statut 404\", () => pm.response.to.have.status(404));",
+                  "pm.test(\"Corps ApiError\", () => pm.expect(pm.response.json()).to.have.property(\"message\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/contrats/affectation?dateSignature=2027-01-01&dateDebut=2027-01-10&dateFin=2027-01-15",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "contrats",
+                "affectation"
+              ],
+              "query": [
+                {
+                  "key": "dateSignature",
+                  "value": "2027-01-01"
+                },
+                {
+                  "key": "dateDebut",
+                  "value": "2027-01-10"
+                },
+                {
+                  "key": "dateFin",
+                  "value": "2027-01-15"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "4c. Dates inversées (400)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Statut 400\", () => pm.response.to.have.status(400));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/contrats/affectation?dateSignature=2027-01-01&dateDebut=2027-01-15&dateFin=2027-01-10",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "contrats",
+                "affectation"
+              ],
+              "query": [
+                {
+                  "key": "dateSignature",
+                  "value": "2027-01-01"
+                },
+                {
+                  "key": "dateDebut",
+                  "value": "2027-01-15"
+                },
+                {
+                  "key": "dateFin",
+                  "value": "2027-01-10"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "5. Créer une réservation et son contrat",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Statut 201\", () => pm.response.to.have.status(201));",
+                  "pm.test(\"Réservation confirmée\", () => pm.expect(pm.response.json().statut).to.eql(\"CONFIRMEE\"));",
+                  "pm.test(\"Contrat associé\", () => pm.expect(pm.response.json().contrat.montantTotal).to.eql(300));",
+                  "pm.environment.set(\"reservationId3\", pm.response.json().idReservation);",
+                  "pm.environment.set(\"contratId3\", pm.response.json().contrat.idContrat);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/reservations/avec-contrat",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "reservations",
+                "avec-contrat"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"vehiculeId\": {{vehiculeId}},\n  \"clientId\": {{clientId}},\n  \"dateDebut\": \"2027-02-01\",\n  \"dateFin\": \"2027-02-04\",\n  \"dateSignature\": \"2027-01-20\",\n  \"montantTotal\": 300.00\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "5b. Réservation + contrat avec dates incohérentes (400)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Statut 400\", () => pm.response.to.have.status(400));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/reservations/avec-contrat",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "reservations",
+                "avec-contrat"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"vehiculeId\": {{vehiculeId}},\n  \"clientId\": {{clientId}},\n  \"dateDebut\": \"2027-03-10\",\n  \"dateFin\": \"2027-03-01\",\n  \"dateSignature\": \"2027-02-20\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "5c. Réservation + contrat avec montant négatif (400)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Statut 400\", () => pm.response.to.have.status(400));",
+                  "pm.test(\"Liste des erreurs\", () => pm.expect(pm.response.json().errors).to.be.an(\"array\").that.is.not.empty);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/reservations/avec-contrat",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "reservations",
+                "avec-contrat"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"vehiculeId\": {{vehiculeId}},\n  \"clientId\": {{clientId}},\n  \"dateDebut\": \"2027-03-01\",\n  \"dateFin\": \"2027-03-10\",\n  \"dateSignature\": \"2027-02-20\",\n  \"montantTotal\": -5\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "11 - Suppressions",
       "item": [
         {
           "name": "Supprimer le contrat",
@@ -1976,6 +2594,64 @@
                 "api",
                 "contrats",
                 "{{contratId}}"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Supprimer le contrat affecté (période)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Statut 204\", () => pm.response.to.have.status(204));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/contrats/{{contratId2}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "contrats",
+                "{{contratId2}}"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Supprimer le contrat créé avec la réservation",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Statut 204\", () => pm.response.to.have.status(204));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/contrats/{{contratId3}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "contrats",
+                "{{contratId3}}"
               ]
             }
           }
@@ -2010,6 +2686,35 @@
           }
         },
         {
+          "name": "Supprimer la maintenance affectée",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Statut 204\", () => pm.response.to.have.status(204));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/maintenances/{{maintenanceId2}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "maintenances",
+                "{{maintenanceId2}}"
+              ]
+            }
+          }
+        },
+        {
           "name": "Supprimer la réservation",
           "event": [
             {
@@ -2034,6 +2739,64 @@
                 "api",
                 "reservations",
                 "{{reservationId}}"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Supprimer la réservation 2",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Statut 204\", () => pm.response.to.have.status(204));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/reservations/{{reservationId2}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "reservations",
+                "{{reservationId2}}"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Supprimer la réservation 3",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Statut 204\", () => pm.response.to.have.status(204));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/reservations/{{reservationId3}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "reservations",
+                "{{reservationId3}}"
               ]
             }
           }
@@ -2150,6 +2913,35 @@
                 "api",
                 "equipements",
                 "{{equipementId}}"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Supprimer le second équipement",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Statut 204\", () => pm.response.to.have.status(204));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/equipements/{{equipementId2}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "equipements",
+                "{{equipementId2}}"
               ]
             }
           }

@@ -21,6 +21,9 @@ import org.springframework.web.bind.annotation.RestController;
 import tn.esprit.autoloc.service.IReservationService;
 import tn.esprit.autoloc.web.dto.ReservationRequest;
 import tn.esprit.autoloc.web.dto.ReservationResponse;
+import org.springframework.web.bind.annotation.RequestParam;
+import tn.esprit.autoloc.web.dto.ReservationResponseDTO;
+import tn.esprit.autoloc.web.dto.ReservationWithContratRequestDTO;
 
 @RestController
 @RequestMapping("/api/reservations")
@@ -83,5 +86,33 @@ public class ReservationController {
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void deleteById(@Parameter(description = "Identifiant") @PathVariable Long id) {
         reservationService.deleteById(id);
+    }
+
+    @Operation(summary = "Affecter une réservation à un client (identifié par son nom et son prénom)")
+    @ApiResponses({
+            @ApiResponse(responseCode = "200", description = "Réservation affectée au client"),
+            @ApiResponse(responseCode = "400", description = "Nom ou prénom absent"),
+            @ApiResponse(responseCode = "404", description = "Réservation ou client introuvable"),
+            @ApiResponse(responseCode = "409", description = "Plusieurs clients portent ce nom et ce prénom")
+    })
+    @PutMapping("/{idReservation}/client")
+    public ReservationResponseDTO affecterReservationAClient(@PathVariable Long idReservation,
+                                                             @RequestParam String nom,
+                                                             @RequestParam String prenom) {
+        return reservationService.affecterReservationAClient(idReservation, nom, prenom);
+    }
+
+    @Operation(summary = "Créer une réservation et son contrat en une seule opération",
+            description = "Si le montant total est absent, il est calculé : nombre de jours x tarif journalier du véhicule.")
+    @ApiResponses({
+            @ApiResponse(responseCode = "201", description = "Réservation et contrat créés"),
+            @ApiResponse(responseCode = "400", description = "Données invalides"),
+            @ApiResponse(responseCode = "404", description = "Véhicule ou client introuvable")
+    })
+    @PostMapping("/avec-contrat")
+    @ResponseStatus(HttpStatus.CREATED)
+    public ReservationResponseDTO creerReservationEtContratAssocie(
+            @Valid @RequestBody ReservationWithContratRequestDTO requestDTO) {
+        return reservationService.creerReservationEtContratAssocie(requestDTO);
     }
 }
