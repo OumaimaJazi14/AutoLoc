@@ -1,0 +1,342 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#111214">
+    <meta
+      name="description"
+      content="Portfolio d'Oumaima Jazi : développement Full Stack, cybersécurité, cloud computing et infrastructures réseau."
+    >
+    <title>Oumaima Jazi — Full Stack, réseaux &amp; cloud</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+      href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap"
+      rel="stylesheet"
+    >
+    <link rel="stylesheet" href="styles.css">
+    <script src="script.js" defer></script>
+  </head>
+  <body>
+    <a class="skip-link" href="#contenu">Aller au contenu</a>
+
+    <header class="site-header">
+      <a class="brand" href="#accueil" aria-label="Oumaima Jazi, accueil">
+        <span class="brand-mark" aria-hidden="true">OJ</span>
+        <span class="brand-name">oumaima<span>.</span></span>
+      </a>
+
+      <button
+        class="menu-toggle"
+        type="button"
+        aria-expanded="false"
+        aria-controls="navigation-principale"
+        aria-label="Ouvrir le menu"
+      >
+        <span></span>
+        <span></span>
+      </button>
+
+      <nav class="site-nav" id="navigation-principale" aria-label="Navigation principale">
+        <a href="#apropos">À propos</a>
+        <a href="#expertises">Expertises</a>
+        <a href="#parcours">Parcours</a>
+        <a href="#projets">Projets</a>
+        <button
+          class="theme-toggle"
+          type="button"
+          aria-label="Activer le thème clair"
+          aria-pressed="false"
+        >
+          <span class="theme-toggle-icon" aria-hidden="true">☼</span>
+          <span class="theme-toggle-label">Thème clair</span>
+        </button>
+        <a class="nav-contact" href="#contact">Me contacter <span aria-hidden="true">↗</span></a>
+      </nav>
+    </header>
+
+    <main id="contenu">
+      <section class="hero section-shell" id="accueil" aria-labelledby="titre-principal">
+        <div class="hero-copy">
+          <p class="eyebrow"><span class="status-dot"></span> Portfolio · 2026</p>
+          <h1 id="titre-principal">Construire des solutions <span>utiles et sûres.</span></h1>
+          <p class="hero-lead">
+            Je suis <strong>Oumaima Jazi</strong>. Mon parcours en ingénierie informatique combine
+            le développement Full Stack et un intérêt pour la cybersécurité, le cloud computing
+            et les infrastructures réseau.
+          </p>
+          <div class="hero-actions">
+            <a class="button button-primary" href="#projets">Découvrir mes projets <span aria-hidden="true">↓</span></a>
+            <a class="text-link" href="#apropos">En savoir plus <span aria-hidden="true">↗</span></a>
+          </div>
+          <div class="hero-meta" aria-label="Domaines">
+            <span>DÉVELOPPEMENT FULL STACK</span>
+            <span class="meta-divider" aria-hidden="true"></span>
+            <span>CYBERSÉCURITÉ &amp; CLOUD</span>
+            <span class="meta-divider" aria-hidden="true"></span>
+            <span>IA &amp; RÉSEAUX</span>
+          </div>
+        </div>
+
+        <div class="hero-visual" aria-label="Illustration d'une infrastructure cloud sécurisée">
+          <div class="visual-orbit orbit-outer"></div>
+          <div class="visual-orbit orbit-inner"></div>
+          <div class="visual-cross cross-one"></div>
+          <div class="visual-cross cross-two"></div>
+          <div class="visual-core">
+            <svg viewBox="0 0 64 64" role="img" aria-label="Bouclier de sécurité">
+              <path d="M32 6 52 14v15c0 13-8.5 23.5-20 29C20.5 52.5 12 42 12 29V14L32 6Z"></path>
+              <path d="m23 32 6 6 13-14"></path>
+            </svg>
+          </div>
+          <span class="visual-label label-top"><span></span> SÉCURITÉ · RÉSEAU · CLOUD</span>
+          <span class="visual-label label-bottom">LOGICIEL · INFRASTRUCTURE · IA</span>
+        </div>
+
+        <a class="scroll-cue" href="#apropos" aria-label="Défiler vers la section À propos">
+          <span></span> DÉFILER POUR EXPLORER
+        </a>
+      </section>
+
+      <section class="about section-shell section-space" id="apropos" aria-labelledby="titre-apropos">
+        <div class="section-heading">
+          <p class="eyebrow">01 / À PROPOS</p>
+          <h2 id="titre-apropos">L’ingénierie au service<br>de solutions <span>concrètes.</span></h2>
+        </div>
+        <div class="about-copy">
+          <p>
+            Mon parcours en ingénierie informatique combine le développement Full Stack avec un
+            intérêt pour les infrastructures réseau et l’intégration de solutions d’intelligence
+            artificielle et de machine learning.
+          </p>
+          <p>
+            Mes stages et projets m’ont permis de travailler sur des applications web, des API,
+            l’authentification sécurisée et des environnements réseau. J’apprécie le travail en
+            équipe, les approches méthodiques et l’apprentissage continu.
+          </p>
+          <a class="text-link" href="#contact">Échangeons sur vos projets <span aria-hidden="true">↗</span></a>
+        </div>
+      </section>
+
+      <section class="expertise section-shell section-space" id="expertises" aria-labelledby="titre-expertises">
+        <div class="section-heading">
+          <p class="eyebrow">02 / DOMAINES D’INTÉRÊT</p>
+          <h2 id="titre-expertises">Du code aux infrastructures,<br><span>des compétences variées.</span></h2>
+        </div>
+        <div class="expertise-grid">
+          <article class="expertise-card">
+            <span class="card-index">01</span>
+            <div class="expertise-icon" aria-hidden="true">⌘</div>
+            <h3>Développement Full Stack</h3>
+            <p>Applications web, interfaces, API REST et fonctionnalités de gestion.</p>
+            <span class="card-tag">ANGULAR · REACT · NODE.JS</span>
+          </article>
+          <article class="expertise-card">
+            <span class="card-index">02</span>
+            <div class="expertise-icon cloud-icon" aria-hidden="true">☁</div>
+            <h3>Réseaux &amp; sécurité</h3>
+            <p>Infrastructures multiservices, gestion des rôles et authentification sécurisée.</p>
+            <span class="card-tag">RÉSEAU · SPRING SECURITY</span>
+          </article>
+          <article class="expertise-card">
+            <span class="card-index">03</span>
+            <div class="expertise-icon" aria-hidden="true">⌬</div>
+            <h3>IA &amp; machine learning</h3>
+            <p>Expérimentations autour de la détection d’anomalies, de la prédiction et de l’analyse de sentiment.</p>
+            <span class="card-tag">RANDOM FOREST · FLASK</span>
+          </article>
+        </div>
+      </section>
+
+      <section class="experience section-shell section-space" id="parcours" aria-labelledby="titre-parcours">
+        <div class="projects-heading">
+          <div class="section-heading">
+            <p class="eyebrow">03 / PARCOURS</p>
+            <h2 id="titre-parcours">Expériences <span>professionnelles.</span></h2>
+          </div>
+          <p>Des stages pour apprendre, contribuer et développer des solutions réelles.</p>
+        </div>
+
+        <div class="experience-list">
+          <article class="experience-item">
+            <p class="experience-date">FÉV. 2025 — MAI 2025</p>
+            <div>
+              <h3>Stagiaire développeuse Full Stack <span>· Ooredoo Tunisie</span></h3>
+              <p>
+                Application B2B de suivi des performances commerciales, avec tableau de bord
+                administrateur, gestion des rôles et authentification sécurisée. Interfaces Angular 19
+                connectées à des API REST.
+              </p>
+              <ul class="tech-list" aria-label="Technologies du stage chez Ooredoo">
+                <li>Angular 19</li>
+                <li>Spring Security</li>
+                <li>API REST</li>
+              </ul>
+            </div>
+          </article>
+          <article class="experience-item">
+            <p class="experience-date">JANV. 2024 — FÉV. 2024</p>
+            <div>
+              <h3>Stagiaire développeuse web <span>· L-mobile</span></h3>
+              <p>
+                Application de gestion des employés avec une interface CRUD complète.
+              </p>
+              <ul class="tech-list" aria-label="Technologies du stage chez L-mobile">
+                <li>React</li>
+                <li>Node.js</li>
+              </ul>
+            </div>
+          </article>
+          <article class="experience-item">
+            <p class="experience-date">JANV. 2023 — FÉV. 2023</p>
+            <div>
+              <h3>Stagiaire développeuse web <span>· AfterCode</span></h3>
+              <p>
+                Création d’un site e-commerce responsive avec gestion des produits, du panier et des commandes.
+              </p>
+              <ul class="tech-list" aria-label="Technologies du stage chez AfterCode">
+                <li>HTML</li>
+                <li>CSS</li>
+                <li>JavaScript</li>
+                <li>Bootstrap</li>
+              </ul>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <section class="projects section-shell section-space" id="projets" aria-labelledby="titre-projets">
+        <div class="projects-heading">
+          <div class="section-heading">
+            <p class="eyebrow">04 / SÉLECTION</p>
+            <h2 id="titre-projets">Projets &amp; <span>réalisations.</span></h2>
+          </div>
+          <p>Une sélection de projets techniques et d’expérimentations.</p>
+        </div>
+
+        <article class="project-card">
+          <div class="project-art" aria-hidden="true">
+            <div class="project-art-grid"></div>
+            <div class="api-window">
+              <div class="window-top"><span></span><span></span><span></span><i>autoloc-api</i></div>
+              <div class="code-line"><b>GET</b> /api/vehicules</div>
+              <div class="code-line code-muted">{ "disponibles": <em>true</em>,</div>
+              <div class="code-line code-muted">&nbsp; "agence": "Tunis" }</div>
+              <div class="api-status"><span></span> API REST · SPRING BOOT</div>
+            </div>
+            <span class="art-caption">PROJET ACADÉMIQUE · ESPRIT</span>
+          </div>
+          <div class="project-details">
+            <div class="project-title-row">
+              <div>
+                <p class="project-type">APPLICATION BACKEND · 2026</p>
+                <h3>AutoLoc <span aria-hidden="true">↗</span></h3>
+              </div>
+              <a
+                class="project-link"
+                href="https://github.com/OumaimaJazi14/AutoLoc"
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label="Voir le dépôt AutoLoc sur GitHub (nouvel onglet)"
+              >↗</a>
+            </div>
+            <p class="project-description">
+              API REST pour une plateforme de gestion de location de véhicules multi-agences.
+              Le projet couvre les réservations, les contrats et la gestion du parc automobile.
+            </p>
+            <ul class="tech-list" aria-label="Technologies utilisées">
+              <li>Java</li>
+              <li>Spring Boot</li>
+              <li>Spring Data JPA</li>
+              <li>MySQL</li>
+            </ul>
+          </div>
+        </article>
+
+        <div class="project-grid">
+          <article class="project-mini-card">
+            <p class="project-type">PLATEFORME IMMOBILIÈRE · PROJET ACADÉMIQUE</p>
+            <h3>Stayzy</h3>
+            <p>
+              Plateforme immobilière avec versions desktop et web, détection d’anomalies,
+              prédiction par Random Forest et analyse de sentiment. Le projet comprend aussi
+              des services Flask, des paiements Stripe, des notifications Twilio et la génération
+              de factures PDF.
+            </p>
+            <ul class="tech-list" aria-label="Technologies utilisées pour Stayzy">
+              <li>JavaFX</li>
+              <li>Symfony / PHP</li>
+              <li>Flask</li>
+              <li>Stripe</li>
+              <li>Twilio</li>
+            </ul>
+            <a
+              class="project-mini-link"
+              href="https://github.com/yessmine-aissa-larousse/Esprit-PIDEV-3A57-2026-Stayzy"
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label="Voir le dépôt Stayzy sur GitHub (nouvel onglet)"
+            >Voir le projet <span aria-hidden="true">↗</span></a>
+          </article>
+          <article class="project-mini-card">
+            <p class="project-type">APPLICATION MOBILE · PROJET ACADÉMIQUE</p>
+            <h3>AlphaLearn</h3>
+            <p>
+              Application éducative gamifiée destinée aux enfants, avec des leçons,
+              des quiz et des jeux d’apprentissage.
+            </p>
+            <span class="card-tag">ÉDUCATION · MOBILE · GAMIFICATION</span>
+          </article>
+          <article class="project-mini-card">
+            <p class="project-type">INFRASTRUCTURE RÉSEAU · TECHSOLUTIONS SARL</p>
+            <h3>Infrastructure multiservice</h3>
+            <p>
+              Simulation d’un réseau d’entreprise organisé en cinq départements,
+              avec des machines virtuelles dédiées aux services essentiels.
+            </p>
+            <ul class="tech-list" aria-label="Services de l’infrastructure multiservice">
+              <li>Serveur web</li>
+              <li>Base de données</li>
+              <li>NFS</li>
+              <li>Monitoring</li>
+            </ul>
+          </article>
+        </div>
+      </section>
+
+      <section class="contact section-shell section-space" id="contact" aria-labelledby="titre-contact">
+        <p class="eyebrow">05 / CONTACT</p>
+        <h2 id="titre-contact">Un projet en tête ?<br><span>Parlons-en.</span></h2>
+        <p class="contact-copy">
+          Je suis ouverte aux échanges autour du développement logiciel, des infrastructures,
+          de la cybersécurité et du cloud computing.
+        </p>
+        <div class="social-links" aria-label="Liens professionnels">
+          <a href="mailto:oumaimajazi15@gmail.com">oumaimajazi15@gmail.com</a>
+          <a
+            href="https://www.linkedin.com/in/oumaima-jazi-868795201"
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label="Profil LinkedIn d’Oumaima Jazi (nouvel onglet)"
+          >Oumaima Jazi <span aria-hidden="true">↗</span></a>
+          <a
+            href="https://github.com/oumaimajazi"
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label="Profil GitHub d’Oumaima Jazi (nouvel onglet)"
+          >GitHub <span aria-hidden="true">↗</span></a>
+        </div>
+      </section>
+    </main>
+
+    <footer class="site-footer section-shell">
+      <a class="brand footer-brand" href="#accueil">
+        <span class="brand-mark" aria-hidden="true">OJ</span>
+        <span class="brand-name">oumaima<span>.</span></span>
+      </a>
+      <p>Conçu avec intention · <span id="current-year">2026</span></p>
+      <a class="back-to-top" href="#accueil">RETOUR EN HAUT ↑</a>
+    </footer>
+  </body>
+</html>
