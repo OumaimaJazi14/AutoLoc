@@ -147,4 +147,15 @@ public class ReservationServiceImpl implements IReservationService {
             throw new IllegalArgumentException("La date de fin est antérieure à la date de début");
         }
     }
+
+    @Override
+    @Transactional(readOnly = true)
+    public List<ReservationResponse> findByClientEtVehiculeEtDateFin(Long clientId, Long vehiculeId,
+                                                                     LocalDate dateDebut, LocalDate dateFin) {
+        verifierPeriode(dateDebut, dateFin);
+        return reservationRepository
+                .findByClientIdClientAndVehiculeIdVehiculeAndDateFinBetweenOrderByDateFinDesc(
+                        clientId, vehiculeId, dateDebut, dateFin)
+                .stream().map(reservationMapper::toResponse).toList();
+    }
 }

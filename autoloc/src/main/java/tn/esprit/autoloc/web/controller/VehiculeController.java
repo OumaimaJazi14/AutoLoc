@@ -23,6 +23,9 @@ import tn.esprit.autoloc.web.dto.VehiculeRequest;
 import tn.esprit.autoloc.web.dto.VehiculeResponse;
 import org.springframework.web.bind.annotation.RequestParam;
 import tn.esprit.autoloc.web.dto.VehiculeDTO;
+import java.time.LocalDate;
+import org.springframework.format.annotation.DateTimeFormat;
+import tn.esprit.autoloc.domain.CategorieVehicule;
 
 @RestController
 @RequestMapping("/api/vehicules")
@@ -110,5 +113,19 @@ public class VehiculeController {
     public VehiculeDTO affecterMaintenanceAvehicule(@PathVariable String immatriculation,
                                                     @RequestParam String description) {
         return vehiculeService.affecterMaintenanceAvehicule(description, immatriculation);
+    }
+
+    @Operation(summary = "Véhicules disponibles (ville, catégorie, période)",
+            description = "Exclut les véhicules en maintenance et ceux ayant une réservation non annulée qui chevauche la période.")
+    @ApiResponses({
+            @ApiResponse(responseCode = "200", description = "Liste (éventuellement vide)"),
+            @ApiResponse(responseCode = "400", description = "Paramètre manquant ou invalide, dates inversées")
+    })
+    @GetMapping("/disponibles")
+    public List<VehiculeResponse> findDisponibles(@RequestParam String ville,
+                                                  @RequestParam CategorieVehicule categorie,
+                                                  @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate dateDebut,
+                                                  @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate dateFin) {
+        return vehiculeService.findDisponibles(ville, categorie, dateDebut, dateFin);
     }
 }

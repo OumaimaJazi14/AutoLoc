@@ -21,6 +21,7 @@ import tn.esprit.autoloc.domain.StatutVehicule;
 import tn.esprit.autoloc.repository.IMaintenanceRepository;
 import tn.esprit.autoloc.web.dto.VehiculeDTO;
 import java.time.LocalDate;
+import tn.esprit.autoloc.domain.CategorieVehicule;
 
 @Service
 @RequiredArgsConstructor
@@ -126,5 +127,19 @@ public class VehiculeServiceImpl implements IVehiculeService {
         maintenanceRepository.saveAndFlush(maintenance);
         vehicule.setStatut(StatutVehicule.MAINTENANCE);
         return vehiculeMapper.toDTO(vehiculeRepository.save(vehicule));
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public List<VehiculeResponse> findDisponibles(String ville, CategorieVehicule categorie,
+                                                  LocalDate dateDebut, LocalDate dateFin) {
+        if (ville == null || ville.isBlank()) {
+            throw new IllegalArgumentException("La ville est obligatoire");
+        }
+        if (dateFin.isBefore(dateDebut)) {
+            throw new IllegalArgumentException("La date de fin est antérieure à la date de début");
+        }
+        return vehiculeRepository.findDisponibles(ville.trim(), categorie, dateDebut, dateFin)
+                .stream().map(vehiculeMapper::toResponse).toList();
     }
 }

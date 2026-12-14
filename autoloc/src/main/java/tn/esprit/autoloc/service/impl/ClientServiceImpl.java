@@ -11,6 +11,8 @@ import tn.esprit.autoloc.repository.IClientRepository;
 import tn.esprit.autoloc.service.IClientService;
 import tn.esprit.autoloc.web.dto.ClientRequest;
 import tn.esprit.autoloc.web.dto.ClientResponse;
+import org.springframework.data.domain.PageRequest;
+import tn.esprit.autoloc.web.dto.ClientTopReservationsDTO;
 
 @Service
 @RequiredArgsConstructor
@@ -58,5 +60,11 @@ public class ClientServiceImpl implements IClientService {
             throw new ResourceNotFoundException("Client", id);
         }
         clientRepository.deleteById(id);
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public List<ClientTopReservationsDTO> findTop5ParNombreReservations() {
+        return clientRepository.findTopClientsParNombreReservations(PageRequest.of(0, 5));
     }
 }

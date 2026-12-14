@@ -3006,6 +3006,1090 @@
           }
         }
       ]
+    },
+    {
+      "name": "12 - Jeu de données (requêtes métier)",
+      "item": [
+        {
+          "name": "S1. Agence Tunis",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/agences",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "agences"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nom\": \"Agence Tunis Centre\",\n  \"ville\": \"Tunis\",\n  \"adresse\": \"12 Avenue Habib Bourguiba\",\n  \"telephone\": \"71123456\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const f = n => { const x = new Date(); x.setDate(x.getDate() + n);",
+                  "  return x.getFullYear() + '-' + String(x.getMonth() + 1).padStart(2, '0') + '-' + String(x.getDate()).padStart(2, '0'); };",
+                  "const sfx = Math.floor(Math.random() * 900000) + 100000;",
+                  "pm.environment.set('rqSfx', sfx);",
+                  "pm.environment.set('rqNomC1', 'Dupont' + sfx);",
+                  "pm.environment.set('rqNomC2', 'Martin' + sfx);",
+                  "pm.environment.set('rqPrenom', 'Ali');",
+                  "[['rqD1', 1], ['rqD3', 3], ['rqD2', 2], ['rqD4', 4], ['rqD10', 10], ['rqD15', 15], ['rqD20', 20], ['rqD25', 25], ['rqD0', 0]]",
+                  "  .forEach(([k, n]) => pm.environment.set(k, f(n)));"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Statut 201\", () => pm.response.to.have.status(201));",
+                  "pm.environment.set(\"rqAgT\", pm.response.json().idAgence);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "S2. Agence Sousse",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/agences",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "agences"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nom\": \"Agence Sousse Port\",\n  \"ville\": \"Sousse\",\n  \"adresse\": \"5 Rue du Port\",\n  \"telephone\": \"73123456\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Statut 201\", () => pm.response.to.have.status(201));",
+                  "pm.environment.set(\"rqAgS\", pm.response.json().idAgence);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "S3. Véhicule V1 (Tunis, CITADINE, 50)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/vehicules",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "vehicules"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"immatriculation\": \"RQ-{{rqSfx}}-A\",\n  \"marque\": \"Peugeot\",\n  \"modele\": \"208\",\n  \"categorie\": \"CITADINE\",\n  \"tarifJournalier\": 50.0,\n  \"statut\": \"DISPONIBLE\",\n  \"agenceId\": \"{{rqAgT}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Statut 201\", () => pm.response.to.have.status(201));",
+                  "pm.environment.set(\"rqV1\", pm.response.json().idVehicule);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "S4. Véhicule V2 (Tunis, CITADINE, 60)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/vehicules",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "vehicules"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"immatriculation\": \"RQ-{{rqSfx}}-B\",\n  \"marque\": \"Renault\",\n  \"modele\": \"Clio\",\n  \"categorie\": \"CITADINE\",\n  \"tarifJournalier\": 60.0,\n  \"statut\": \"DISPONIBLE\",\n  \"agenceId\": \"{{rqAgT}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Statut 201\", () => pm.response.to.have.status(201));",
+                  "pm.environment.set(\"rqV2\", pm.response.json().idVehicule);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "S5. Véhicule V3 (Sousse, SUV, 120)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/vehicules",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "vehicules"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"immatriculation\": \"RQ-{{rqSfx}}-C\",\n  \"marque\": \"Hyundai\",\n  \"modele\": \"Tucson\",\n  \"categorie\": \"SUV\",\n  \"tarifJournalier\": 120.0,\n  \"statut\": \"DISPONIBLE\",\n  \"agenceId\": \"{{rqAgS}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Statut 201\", () => pm.response.to.have.status(201));",
+                  "pm.environment.set(\"rqV3\", pm.response.json().idVehicule);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "S6. Client C1",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/clients",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "clients"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nom\": \"{{rqNomC1}}\",\n  \"prenom\": \"{{rqPrenom}}\",\n  \"email\": \"c1.{{rqSfx}}@mail.tn\",\n  \"telephone\": \"20123456\",\n  \"numPermis\": \"P1-{{rqSfx}}\",\n  \"dateInscription\": \"2024-01-15\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Statut 201\", () => pm.response.to.have.status(201));",
+                  "pm.environment.set(\"rqC1\", pm.response.json().idClient);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "S7. Client C2",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/clients",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "clients"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nom\": \"{{rqNomC2}}\",\n  \"prenom\": \"{{rqPrenom}}\",\n  \"email\": \"c2.{{rqSfx}}@mail.tn\",\n  \"telephone\": \"20654321\",\n  \"numPermis\": \"P2-{{rqSfx}}\",\n  \"dateInscription\": \"2024-02-20\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Statut 201\", () => pm.response.to.have.status(201));",
+                  "pm.environment.set(\"rqC2\", pm.response.json().idClient);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "S8. R1 : C1, V1, J+1 → J+3 (contrat 100)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/reservations/avec-contrat",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "reservations",
+                "avec-contrat"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"vehiculeId\": \"{{rqV1}}\",\n  \"clientId\": \"{{rqC1}}\",\n  \"dateDebut\": \"{{rqD1}}\",\n  \"dateFin\": \"{{rqD3}}\",\n  \"dateSignature\": \"{{rqD0}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Statut 201\", () => pm.response.to.have.status(201));",
+                  "pm.environment.set(\"rqR1\", pm.response.json().idReservation);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "S9. R2 : C1, V1, J+10 → J+15 (contrat 250)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/reservations/avec-contrat",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "reservations",
+                "avec-contrat"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"vehiculeId\": \"{{rqV1}}\",\n  \"clientId\": \"{{rqC1}}\",\n  \"dateDebut\": \"{{rqD10}}\",\n  \"dateFin\": \"{{rqD15}}\",\n  \"dateSignature\": \"{{rqD0}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Statut 201\", () => pm.response.to.have.status(201));",
+                  "pm.environment.set(\"rqR2\", pm.response.json().idReservation);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "S10. R3 : C1, V2, J+20 → J+25 (contrat 300)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/reservations/avec-contrat",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "reservations",
+                "avec-contrat"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"vehiculeId\": \"{{rqV2}}\",\n  \"clientId\": \"{{rqC1}}\",\n  \"dateDebut\": \"{{rqD20}}\",\n  \"dateFin\": \"{{rqD25}}\",\n  \"dateSignature\": \"{{rqD0}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Statut 201\", () => pm.response.to.have.status(201));",
+                  "pm.environment.set(\"rqR3\", pm.response.json().idReservation);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "S11. R4 : C2, V3, J+2 → J+4 (contrat 240)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/reservations/avec-contrat",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "reservations",
+                "avec-contrat"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"vehiculeId\": \"{{rqV3}}\",\n  \"clientId\": \"{{rqC2}}\",\n  \"dateDebut\": \"{{rqD2}}\",\n  \"dateFin\": \"{{rqD4}}\",\n  \"dateSignature\": \"{{rqD0}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Statut 201\", () => pm.response.to.have.status(201));",
+                  "pm.environment.set(\"rqR4\", pm.response.json().idReservation);"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "13 - Requêtes keyword (K1 à K3)",
+      "item": [
+        {
+          "name": "K1. Contrats d'un client (nom, prénom)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/contrats/client?nom={{rqNomC1}}&prenom={{rqPrenom}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "contrats",
+                "client"
+              ],
+              "query": [
+                {
+                  "key": "nom",
+                  "value": "{{rqNomC1}}"
+                },
+                {
+                  "key": "prenom",
+                  "value": "{{rqPrenom}}"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Statut 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"3 contrats pour C1\", () => { const j = pm.response.json(); pm.expect(j.length).to.eql(3); });",
+                  "pm.test(\"contrats valides\", () => { pm.response.json().forEach(c => pm.expect(c.valide).to.eql(true)); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "K1b. Contrats : nom en minuscules (insensible à la casse)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/contrats/client?nom={{rqNomC2}}&prenom=ALI",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "contrats",
+                "client"
+              ],
+              "query": [
+                {
+                  "key": "nom",
+                  "value": "{{rqNomC2}}"
+                },
+                {
+                  "key": "prenom",
+                  "value": "ALI"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Statut 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"1 contrat pour C2\", () => { pm.expect(pm.response.json().length).to.eql(1); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "K1c. Contrats sans prénom (400)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/contrats/client?nom={{rqNomC1}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "contrats",
+                "client"
+              ],
+              "query": [
+                {
+                  "key": "nom",
+                  "value": "{{rqNomC1}}"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Statut 400\", () => pm.response.to.have.status(400));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "K2. Réservations client + véhicule, date fin entre deux dates, tri décroissant",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/reservations/recherche?clientId={{rqC1}}&vehiculeId={{rqV1}}&dateDebut={{rqD0}}&dateFin={{rqD20}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "reservations",
+                "recherche"
+              ],
+              "query": [
+                {
+                  "key": "clientId",
+                  "value": "{{rqC1}}"
+                },
+                {
+                  "key": "vehiculeId",
+                  "value": "{{rqV1}}"
+                },
+                {
+                  "key": "dateDebut",
+                  "value": "{{rqD0}}"
+                },
+                {
+                  "key": "dateFin",
+                  "value": "{{rqD20}}"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Statut 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"2 réservations (R2 puis R1)\", () => { const j = pm.response.json(); pm.expect(j.length).to.eql(2); });",
+                  "pm.test(\"ordre date fin décroissant\", () => { const j = pm.response.json(); pm.expect(j[0].dateFin >= j[1].dateFin).to.eql(true); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "K2b. Même recherche, fenêtre étroite (1 résultat)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/reservations/recherche?clientId={{rqC1}}&vehiculeId={{rqV1}}&dateDebut={{rqD0}}&dateFin={{rqD10}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "reservations",
+                "recherche"
+              ],
+              "query": [
+                {
+                  "key": "clientId",
+                  "value": "{{rqC1}}"
+                },
+                {
+                  "key": "vehiculeId",
+                  "value": "{{rqV1}}"
+                },
+                {
+                  "key": "dateDebut",
+                  "value": "{{rqD0}}"
+                },
+                {
+                  "key": "dateFin",
+                  "value": "{{rqD10}}"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Statut 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"seule R1 (fin J+3)\", () => { pm.expect(pm.response.json().length).to.eql(1); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "K2c. Dates inversées (400)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/reservations/recherche?clientId={{rqC1}}&vehiculeId={{rqV1}}&dateDebut={{rqD20}}&dateFin={{rqD0}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "reservations",
+                "recherche"
+              ],
+              "query": [
+                {
+                  "key": "clientId",
+                  "value": "{{rqC1}}"
+                },
+                {
+                  "key": "vehiculeId",
+                  "value": "{{rqV1}}"
+                },
+                {
+                  "key": "dateDebut",
+                  "value": "{{rqD20}}"
+                },
+                {
+                  "key": "dateFin",
+                  "value": "{{rqD0}}"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Statut 400\", () => pm.response.to.have.status(400));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "K3. Agences ayant un contrat > 260",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/agences/avec-contrat-superieur-a?montant=260",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "agences",
+                "avec-contrat-superieur-a"
+              ],
+              "query": [
+                {
+                  "key": "montant",
+                  "value": "260"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Statut 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Agence Tunis présente (contrat 300)\", () => { const ids = pm.response.json().map(a => a.idAgence); pm.expect(ids).to.include(Number(pm.environment.get('rqAgT'))); });",
+                  "pm.test(\"Agence Sousse absente (max 240)\", () => { const ids = pm.response.json().map(a => a.idAgence); pm.expect(ids).to.not.include(Number(pm.environment.get('rqAgS'))); });"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "14 - Requêtes JPQL @Query (J1 à J4)",
+      "item": [
+        {
+          "name": "J1. Véhicules disponibles : Tunis, CITADINE, J+2 → J+4",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/vehicules/disponibles?ville=Tunis&categorie=CITADINE&dateDebut={{rqD2}}&dateFin={{rqD4}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "vehicules",
+                "disponibles"
+              ],
+              "query": [
+                {
+                  "key": "ville",
+                  "value": "Tunis"
+                },
+                {
+                  "key": "categorie",
+                  "value": "CITADINE"
+                },
+                {
+                  "key": "dateDebut",
+                  "value": "{{rqD2}}"
+                },
+                {
+                  "key": "dateFin",
+                  "value": "{{rqD4}}"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Statut 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"V2 disponible\", () => { const ids = pm.response.json().map(v => v.idVehicule); pm.expect(ids).to.include(Number(pm.environment.get('rqV2'))); });",
+                  "pm.test(\"V1 exclue (chevauche R1)\", () => { const ids = pm.response.json().map(v => v.idVehicule); pm.expect(ids).to.not.include(Number(pm.environment.get('rqV1'))); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "J1b. Mêmes critères, période libre aujourd'hui (V1 et V2)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/vehicules/disponibles?ville=tunis&categorie=CITADINE&dateDebut={{rqD0}}&dateFin={{rqD0}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "vehicules",
+                "disponibles"
+              ],
+              "query": [
+                {
+                  "key": "ville",
+                  "value": "tunis"
+                },
+                {
+                  "key": "categorie",
+                  "value": "CITADINE"
+                },
+                {
+                  "key": "dateDebut",
+                  "value": "{{rqD0}}"
+                },
+                {
+                  "key": "dateFin",
+                  "value": "{{rqD0}}"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Statut 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"V1 et V2 disponibles aujourd'hui\", () => { const ids = pm.response.json().map(v => v.idVehicule); pm.expect(ids).to.include.members([Number(pm.environment.get('rqV1')), Number(pm.environment.get('rqV2'))]); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "J1c. Catégorie invalide (400)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/vehicules/disponibles?ville=Tunis&categorie=FUSEE&dateDebut={{rqD2}}&dateFin={{rqD4}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "vehicules",
+                "disponibles"
+              ],
+              "query": [
+                {
+                  "key": "ville",
+                  "value": "Tunis"
+                },
+                {
+                  "key": "categorie",
+                  "value": "FUSEE"
+                },
+                {
+                  "key": "dateDebut",
+                  "value": "{{rqD2}}"
+                },
+                {
+                  "key": "dateFin",
+                  "value": "{{rqD4}}"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Statut 400\", () => pm.response.to.have.status(400));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "J2. Chiffre d'affaires par agence",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/agences/chiffre-affaires",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "agences",
+                "chiffre-affaires"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Statut 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Tunis = 100 + 250 + 300\", () => { const j = pm.response.json(); const t = j.find(a => a.idAgence == pm.environment.get('rqAgT')); pm.expect(Number(t.chiffreAffaires)).to.eql(650); });",
+                  "pm.test(\"Sousse = 240\", () => { const j = pm.response.json(); const s = j.find(a => a.idAgence == pm.environment.get('rqAgS')); pm.expect(Number(s.chiffreAffaires)).to.eql(240); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "J3. Contrats arrivant à échéance sous 72 h",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/contrats/echeance?heures=72",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "contrats",
+                "echeance"
+              ],
+              "query": [
+                {
+                  "key": "heures",
+                  "value": "72"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Statut 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"R1 (fin J+3) incluse\", () => { const ids = pm.response.json().map(c => c.reservationId); pm.expect(ids).to.include(Number(pm.environment.get('rqR1'))); });",
+                  "pm.test(\"R4 (fin J+4) exclue\", () => { const ids = pm.response.json().map(c => c.reservationId); pm.expect(ids).to.not.include(Number(pm.environment.get('rqR4'))); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "J3b. Échéance avec heures = 0 (400)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/contrats/echeance?heures=0",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "contrats",
+                "echeance"
+              ],
+              "query": [
+                {
+                  "key": "heures",
+                  "value": "0"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Statut 400\", () => pm.response.to.have.status(400));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "J4. Top 5 des clients par nombre de réservations",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/clients/top-reservations",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "clients",
+                "top-reservations"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Statut 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"5 clients au plus\", () => { const j = pm.response.json(); pm.expect(j.length).to.be.at.most(5); });",
+                  "pm.test(\"C1 en tête avec 3 réservations\", () => { const j = pm.response.json(); pm.expect(j[0].idClient).to.eql(Number(pm.environment.get('rqC1'))); pm.expect(j[0].nombreReservations).to.eql(3); });"
+                ]
+              }
+            }
+          ]
+        }
+      ]
     }
   ]
 }

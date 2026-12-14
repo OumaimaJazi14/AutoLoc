@@ -24,6 +24,8 @@ import tn.esprit.autoloc.web.dto.ReservationResponse;
 import org.springframework.web.bind.annotation.RequestParam;
 import tn.esprit.autoloc.web.dto.ReservationResponseDTO;
 import tn.esprit.autoloc.web.dto.ReservationWithContratRequestDTO;
+import java.time.LocalDate;
+import org.springframework.format.annotation.DateTimeFormat;
 
 @RestController
 @RequestMapping("/api/reservations")
@@ -114,5 +116,19 @@ public class ReservationController {
     public ReservationResponseDTO creerReservationEtContratAssocie(
             @Valid @RequestBody ReservationWithContratRequestDTO requestDTO) {
         return reservationService.creerReservationEtContratAssocie(requestDTO);
+    }
+
+    @Operation(summary = "Réservations d'un client pour un véhicule, selon la date de fin",
+            description = "Date de fin comprise entre dateDebut et dateFin (incluses), triées par date de fin décroissante.")
+    @ApiResponses({
+            @ApiResponse(responseCode = "200", description = "Liste (éventuellement vide)"),
+            @ApiResponse(responseCode = "400", description = "Paramètre manquant ou dates inversées")
+    })
+    @GetMapping("/recherche")
+    public List<ReservationResponse> rechercher(@RequestParam Long clientId,
+                                                @RequestParam Long vehiculeId,
+                                                @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate dateDebut,
+                                                @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate dateFin) {
+        return reservationService.findByClientEtVehiculeEtDateFin(clientId, vehiculeId, dateDebut, dateFin);
     }
 }

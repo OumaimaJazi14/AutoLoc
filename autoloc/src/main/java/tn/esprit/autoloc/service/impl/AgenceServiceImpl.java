@@ -11,12 +11,16 @@ import tn.esprit.autoloc.repository.IAgenceRepository;
 import tn.esprit.autoloc.service.IAgenceService;
 import tn.esprit.autoloc.web.dto.AgenceRequest;
 import tn.esprit.autoloc.web.dto.AgenceResponse;
+import java.math.BigDecimal;
+import tn.esprit.autoloc.repository.IContratRepository;
+import tn.esprit.autoloc.web.dto.ChiffreAffairesAgenceDTO;
 
 @Service
 @RequiredArgsConstructor
 public class AgenceServiceImpl implements IAgenceService {
 
     private final IAgenceRepository agenceRepository;
+    private final IContratRepository contratRepository;
     private final AgenceMapper agenceMapper;
 
     @Override
@@ -58,5 +62,21 @@ public class AgenceServiceImpl implements IAgenceService {
             throw new ResourceNotFoundException("Agence", id);
         }
         agenceRepository.deleteById(id);
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public List<AgenceResponse> findAvecContratSuperieurA(BigDecimal montant) {
+        if (montant == null) {
+            throw new IllegalArgumentException("Le montant est obligatoire");
+        }
+        return agenceRepository.findDistinctByVehiculesReservationsContratMontantTotalGreaterThan(montant)
+                .stream().map(agenceMapper::toResponse).toList();
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public List<ChiffreAffairesAgenceDTO> chiffreAffairesParAgence() {
+        return contratRepository.chiffreAffairesParAgence();
     }
 }

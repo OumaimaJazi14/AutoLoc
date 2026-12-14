@@ -25,4 +25,11 @@ public interface IReservationRepository extends JpaRepository<Reservation, Long>
             + "and r.statut = tn.esprit.autoloc.domain.StatutReservation.CONFIRMEE "
             + "and r.dateDebut <= :date and r.dateFin >= :date")
     boolean existsLocationEnCours(@Param("idVehicule") Long idVehicule, @Param("date") LocalDate date);
+
+    /**
+     * Requête par mot-clé : réservations d'un client pour un véhicule dont la date de fin est comprise
+     * entre deux dates (incluses), de la date de fin la plus récente à la plus ancienne.
+     */
+    List<Reservation> findByClientIdClientAndVehiculeIdVehiculeAndDateFinBetweenOrderByDateFinDesc(
+            Long idClient, Long idVehicule, LocalDate debut, LocalDate fin);
 }

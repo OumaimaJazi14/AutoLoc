@@ -19,4 +19,8 @@ public interface IContratService {
     void deleteById(Long id);
 
     ContratDTO affecterContratAReservation(LocalDate dateSignature, LocalDate dateDebut, LocalDate dateFin);
+
+    List<ContratResponse> findByClient(String nom, String prenom);
+
+    List<ContratDTO> findArrivantAEcheance(int heures);
 }

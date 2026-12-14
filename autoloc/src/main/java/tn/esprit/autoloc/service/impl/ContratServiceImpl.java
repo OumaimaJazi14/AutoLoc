@@ -18,6 +18,7 @@ import tn.esprit.autoloc.domain.StatutReservation;
 import tn.esprit.autoloc.service.support.MontantCalculator;
 import tn.esprit.autoloc.web.dto.ContratDTO;
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 
 @Service
 @RequiredArgsConstructor
@@ -107,5 +108,31 @@ public class ContratServiceImpl implements IContratService {
             reservation.setStatut(StatutReservation.CONFIRMEE);
         }
         return contratMapper.toDTO(enregistre);
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public List<ContratResponse> findByClient(String nom, String prenom) {
+        if (nom == null || nom.isBlank() || prenom == null || prenom.isBlank()) {
+            throw new IllegalArgumentException("Le nom et le prénom du client sont obligatoires");
+        }
+        return contratRepository
+                .findByReservationClientNomIgnoreCaseAndReservationClientPrenomIgnoreCase(nom.trim(), prenom.trim())
+                .stream().map(contratMapper::toResponse).toList();
+    }
+
+    /**
+     * L'échéance d'un contrat est la date de fin de sa réservation (un LocalDate) : « sous N heures »
+     * revient à une date de fin comprise entre aujourd'hui et la date du jour dans N heures (même règle que le scheduler).
+     */
+    @Override
+    @Transactional(readOnly = true)
+    public List<ContratDTO> findArrivantAEcheance(int heures) {
+        if (heures <= 0) {
+            throw new IllegalArgumentException("Le nombre d'heures doit être strictement positif");
+        }
+        LocalDate debut = LocalDate.now();
+        LocalDate fin = LocalDateTime.now().plusHours(heures).toLocalDate();
+        return contratRepository.findArrivantAEcheance(debut, fin).stream().map(contratMapper::toDTO).toList();
     }
 }

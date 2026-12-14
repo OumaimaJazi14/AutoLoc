@@ -21,6 +21,9 @@ import org.springframework.web.bind.annotation.RestController;
 import tn.esprit.autoloc.service.IAgenceService;
 import tn.esprit.autoloc.web.dto.AgenceRequest;
 import tn.esprit.autoloc.web.dto.AgenceResponse;
+import java.math.BigDecimal;
+import tn.esprit.autoloc.web.dto.ChiffreAffairesAgenceDTO;
+import org.springframework.web.bind.annotation.RequestParam;
 
 @RestController
 @RequestMapping("/api/agences")
@@ -83,5 +86,23 @@ public class AgenceController {
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void deleteById(@Parameter(description = "Identifiant") @PathVariable Long id) {
         agenceService.deleteById(id);
+    }
+
+    @Operation(summary = "Agences ayant un contrat de montant supérieur à un montant donné")
+    @ApiResponses({
+            @ApiResponse(responseCode = "200", description = "Liste (éventuellement vide)"),
+            @ApiResponse(responseCode = "400", description = "Montant absent ou invalide")
+    })
+    @GetMapping("/avec-contrat-superieur-a")
+    public List<AgenceResponse> findAvecContratSuperieurA(@RequestParam BigDecimal montant) {
+        return agenceService.findAvecContratSuperieurA(montant);
+    }
+
+    @Operation(summary = "Chiffre d'affaires par agence",
+            description = "Somme des montants de contrats par agence, du plus élevé au plus faible.")
+    @ApiResponse(responseCode = "200", description = "Liste (éventuellement vide)")
+    @GetMapping("/chiffre-affaires")
+    public List<ChiffreAffairesAgenceDTO> chiffreAffairesParAgence() {
+        return agenceService.chiffreAffairesParAgence();
     }
 }

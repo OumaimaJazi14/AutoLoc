@@ -104,4 +104,26 @@ public class ContratController {
             @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate dateFin) {
         return contratService.affecterContratAReservation(dateSignature, dateDebut, dateFin);
     }
+
+    @Operation(summary = "Contrats d'un client (nom et prénom)",
+            description = "Requête par mot-clé sur Contrat -> Reservation -> Client, insensible à la casse.")
+    @ApiResponses({
+            @ApiResponse(responseCode = "200", description = "Liste (éventuellement vide)"),
+            @ApiResponse(responseCode = "400", description = "Nom ou prénom absent")
+    })
+    @GetMapping("/client")
+    public List<ContratResponse> findByClient(@RequestParam String nom, @RequestParam String prenom) {
+        return contratService.findByClient(nom, prenom);
+    }
+
+    @Operation(summary = "Contrats arrivant à échéance sous N heures",
+            description = "L'échéance est la date de fin de la réservation ; contrats valides, réservations ni annulées ni terminées.")
+    @ApiResponses({
+            @ApiResponse(responseCode = "200", description = "Liste (éventuellement vide)"),
+            @ApiResponse(responseCode = "400", description = "Nombre d'heures absent ou négatif")
+    })
+    @GetMapping("/echeance")
+    public List<ContratDTO> findArrivantAEcheance(@RequestParam int heures) {
+        return contratService.findArrivantAEcheance(heures);
+    }
 }
